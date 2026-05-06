@@ -1,0 +1,132 @@
+package com.example.upi_offline.model;
+
+import jakarta.persistence.*;
+import jakarta.transaction.Status;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+
+@Entity
+@Table(name = "transactions" , indexes = {@Index(name = "idx-packet_hash", columnList = "packetHash", unique = true)})
+public class Transaction {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 64)
+    private String packetHash; // SHA-256 hex of the encrypted packet if: idempotency fails, multiple threads race
+
+    @Column(nullable = false)
+    private String senderVpa;
+
+    @Column(nullable = false)
+    private String receiverVpa;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal amount;
+
+    @Column(nullable = false)
+    private Instant signedAt;
+
+    @Column(nullable = false)
+    private Instant settledAt;
+
+    @Column(nullable = false)
+    private String bridgeNodeId; // Which phone node finally delivered it
+
+    @Column(nullable = false)
+    private int hopCount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status;
+
+    public enum Status{
+        SETTLED,
+        REJECTED
+    }
+
+    public Transaction() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getPacketHash() {
+        return packetHash;
+    }
+
+    public void setPacketHash(String packetHash) {
+        this.packetHash = packetHash;
+    }
+
+    public String getSenderVpa() {
+        return senderVpa;
+    }
+
+    public void setSenderVpa(String senderVpa) {
+        this.senderVpa = senderVpa;
+    }
+
+    public String getReceiverVpa() {
+        return receiverVpa;
+    }
+
+    public void setReceiverVpa(String receiverVpa) {
+        this.receiverVpa = receiverVpa;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public void setAmount(BigDecimal amount) {
+        this.amount = amount;
+    }
+
+    public Instant getSignedAt() {
+        return signedAt;
+    }
+
+    public void setSignedAt(Instant signedAt) {
+        this.signedAt = signedAt;
+    }
+
+    public Instant getSettledAt() {
+        return settledAt;
+    }
+
+    public void setSettledAt(Instant settledAt) {
+        this.settledAt = settledAt;
+    }
+
+    public String getBridgeNodeId() {
+        return bridgeNodeId;
+    }
+
+    public void setBridgeNodeId(String bridgeNodeId) {
+        this.bridgeNodeId = bridgeNodeId;
+    }
+
+    public int getHopCount() {
+        return hopCount;
+    }
+
+    public void setHopCount(int hopCount) {
+        this.hopCount = hopCount;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+}
